@@ -104,7 +104,7 @@ export function AdminAboutForm({ initialContent, initialSeo }: Props) {
       <input type="hidden" name="contents" value={JSON.stringify(content)} />
 
       <section className={sectionClass}>
-        <h2 className="text-sm font-medium text-neutral-700">① 소개글 (페이지 맨 위)</h2>
+        <h2 className="text-sm font-medium text-neutral-700">① 소개글 (Desire 페이지)</h2>
         {field("headingKo", "한글 제목 · 중간 굵기", strong)}
         {field("bodyKo", "한글 본문 · 기울임 (빈 줄로 문단 구분)", slanted, 8)}
         {field("headingEn", "영문 제목 · 중간 굵기", strong)}
@@ -112,7 +112,7 @@ export function AdminAboutForm({ initialContent, initialSeo }: Props) {
       </section>
 
       <section className={sectionClass}>
-        <h2 className="text-sm font-medium text-neutral-700">② 대표 건축사 (소개글 아래)</h2>
+        <h2 className="text-sm font-medium text-neutral-700">② 대표 건축사 (Studio 페이지)</h2>
         <p className="text-xs text-neutral-400">
           이름과 약력을 모두 비우면 실제 사이트에는 이 영역이 보이지 않습니다.
         </p>
@@ -122,7 +122,7 @@ export function AdminAboutForm({ initialContent, initialSeo }: Props) {
       </section>
 
       <section className={sectionClass}>
-        <h2 className="text-sm font-medium text-neutral-700">③ 직원 카드 (대표 건축사 아래)</h2>
+        <h2 className="text-sm font-medium text-neutral-700">③ 직원 카드 (Studio 페이지, 대표 건축사 아래)</h2>
         <p className="text-xs text-neutral-400">
           PC 에서 한 줄에 3명씩 표시됩니다. 사진은 세로 비율(300×513)이 잘
           맞고, 흑백으로 보입니다. 카드가 없으면 이 영역은 보이지 않습니다.
@@ -205,7 +205,7 @@ export function AdminAboutForm({ initialContent, initialSeo }: Props) {
         </button>
       </section>
 
-      <AdminSeoFields initial={initialSeo} pageName="About" />
+      <AdminSeoFields initial={initialSeo} pageName="Desire" />
 
       {state.error && <p className="text-sm text-red-600">{state.error}</p>}
       {state.saved && <p className="text-sm text-green-600">저장되었습니다.</p>}

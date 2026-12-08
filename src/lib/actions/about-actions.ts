@@ -41,5 +41,6 @@ export async function updateAboutAction(
   }
 
   revalidatePath("/about");
+  revalidatePath("/studio");
   return { error: null, saved: true };
 }

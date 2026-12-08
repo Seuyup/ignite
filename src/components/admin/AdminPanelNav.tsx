@@ -65,7 +65,7 @@ export function AdminPanelNav({ categories, activeCategory }: Props) {
             pathname.startsWith("/admin/about") ? activeClass : inactiveClass
           }`}
         >
-          About
+          Desire
         </Link>
         <Link
           href="/admin/studio"

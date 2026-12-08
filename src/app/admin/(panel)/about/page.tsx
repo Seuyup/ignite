@@ -15,10 +15,10 @@ export default async function AdminAboutPage() {
 
   return (
     <div>
-      <h1 className="text-lg font-medium text-neutral-900">About 페이지 편집</h1>
+      <h1 className="text-lg font-medium text-neutral-900">Desire 페이지 편집</h1>
       <p className="mt-2 text-sm text-neutral-500">
-        아래 항목은 About 페이지에 보이는 순서와 같고, 입력칸의 글꼴 모양도
-        페이지와 같습니다. 하단 주소·연락처는 Contact 메뉴에서 고칩니다.
+        ① 은 Desire 페이지에, ②·③ 은 Studio 페이지에 보입니다. 입력칸의 글꼴
+        모양은 페이지와 같습니다. 하단 주소·연락처는 Contact 메뉴에서 고칩니다.
       </p>
       <div className="mt-8">
         <AdminAboutForm initialContent={content} initialSeo={seo} />
