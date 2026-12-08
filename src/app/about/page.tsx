@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Noto_Sans_KR } from "next/font/google";
 import { InfoFooter } from "@/components/InfoFooter";
 import { R2Image } from "@/components/R2Image";
 import { EMPTY_STAFF, type AboutStaff } from "@/lib/about-content";
@@ -11,6 +12,13 @@ import {
 import { DEFAULT_OG_IMAGE } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
+
+const thinFont = Noto_Sans_KR({
+  weight: ["300", "500"],
+  display: "swap",
+  preload: false,
+  variable: "--font-thin",
+});
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getIgniteSeo(IGNITE_TYPE_ABOUT);
@@ -34,8 +42,6 @@ export async function generateMetadata(): Promise<Metadata> {
     },
   };
 }
-
-const SERIF = "font-['Times_New_Roman',Batang,serif]";
 
 /** 내용을 입력하기 전에 개발 화면에서만 배치를 보여주는 예시 */
 const PREVIEW = process.env.NODE_ENV !== "production";
@@ -72,8 +78,8 @@ function StaffCard({ staff }: { staff: AboutStaff }) {
         />
       )}
       <div className="absolute inset-x-2.5 top-3 min-h-[187px] bg-white px-[18px] pb-4 pt-[38px] text-sm text-[#2f2e2e]">
-        <p className="text-lg font-bold leading-6">{staff.name}</p>
-        {staff.role && <p className="mt-3 font-bold">| {staff.role}</p>}
+        <p className="text-lg leading-6">{staff.name}</p>
+        {staff.role && <p className="mt-3">| {staff.role}</p>}
         {staff.qualification && <p className="mt-2">{staff.qualification}</p>}
         {staff.email && (
           <p className="mt-2 break-all">
@@ -100,19 +106,19 @@ export default async function AboutPage() {
 
   return (
     // PC 헤더 높이 137px = main 의 72px + 65px
-    <div className={`${SERIF} min-h-[calc(100dvh-72px)] text-[#2f2e2e] md:pt-[65px]`}>
+    <div className={`${thinFont.variable} all-thin min-h-[calc(100dvh-72px)] text-[#2f2e2e] md:pt-[65px]`}>
       <h1 className="sr-only">About</h1>
 
       <section className="mx-auto w-full max-w-[980px] px-5 pb-14 pt-10 md:pt-[65px]">
         <div className="max-w-[780px]">
-          <h2 className="text-[21px] font-bold leading-7">{about.headingKo}</h2>
-          <p className="mt-10 whitespace-pre-line text-base leading-[25.6px]">
+          <h2 className="is-bold text-[21px] leading-7">{about.headingKo}</h2>
+          <p className="mt-10 whitespace-pre-line text-base italic leading-[25.6px]">
             {about.bodyKo}
           </p>
-          <h2 className="mt-[76px] text-lg font-bold leading-[29px]">
+          <h2 className="is-bold mt-[76px] text-lg leading-[29px]">
             {about.headingEn}
           </h2>
-          <p className="mt-7 whitespace-pre-line text-sm leading-[22.4px]">
+          <p className="mt-7 whitespace-pre-line text-sm italic leading-[22.4px]">
             {about.bodyEn}
           </p>
         </div>
@@ -121,13 +127,10 @@ export default async function AboutPage() {
       {(leadName || leadProfile) && (
         <section className="mx-auto w-full max-w-[980px] px-5 pb-16 pt-[50px] md:px-[38px]">
           <h2 className="text-xl leading-7">{about.leadLabel}</h2>
-          <p className="mt-9 text-[22px] leading-[30.8px]">{leadName}</p>
+          <p className="is-bold mt-9 text-[22px] leading-[30.8px]">{leadName}</p>
           <div className="text-sm leading-[19.6px]">
             {leadProfile.split(/\r?\n/).map((line, i) => (
-              <p
-                key={i}
-                className={line.startsWith("|") ? "font-bold" : undefined}
-              >
+              <p key={i}>
                 {line || " "}
               </p>
             ))}
@@ -137,7 +140,7 @@ export default async function AboutPage() {
 
       {staff.length > 0 && (
         <section className="mx-auto w-full max-w-[980px] px-5 pb-[76px] pt-[50px] md:px-[22px]">
-          <h2 className="text-lg font-bold md:px-4">{about.staffHeading}</h2>
+          <h2 className="text-lg md:px-4">{about.staffHeading}</h2>
           <ul className="mt-[88px] grid gap-[18px] sm:grid-cols-2 md:grid-cols-3">
             {staff.map((s, i) => (
               <StaffCard key={i} staff={s} />

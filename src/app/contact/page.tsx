@@ -89,18 +89,43 @@ export default async function ContactPage() {
   const hasBody = !!trimmed;
   const [first] = blocks;
   const markerLabel = `${first.title} ${first.titleSuffix}`.trim();
+  const infoBlocks = blocks.map(
+    (block, i) =>
+      hasBlockContent(block) && (
+        <InfoBlock key={i} block={block} main={i === 0} />
+      ),
+  );
 
   return (
     // PC 헤더 높이 137px = main 의 72px + 65px
     <div className="min-h-[calc(100dvh-72px)] md:pt-[65px]">
       <h1 className="sr-only">Contact</h1>
 
-      <section className="mx-auto grid w-full max-w-[980px] content-start gap-14 px-7 py-14 md:min-h-[352px] md:grid-cols-[minmax(0,561px)_minmax(0,391px)] md:gap-0 md:pb-10 md:pr-0 md:pt-[22px]">
-        {blocks.map(
-          (block, i) =>
-            hasBlockContent(block) && (
-              <InfoBlock key={i} block={block} main={i === 0} />
-            ),
+      {/* PC: 문의 양식(왼쪽 500px) + 회사 정보(오른쪽). 모바일은 회사 정보가 먼저 */}
+      <section
+        className={`mx-auto grid w-full max-w-[980px] content-start gap-14 px-7 py-14 md:min-h-[352px] md:pb-10 md:pt-[22px] lg:gap-0 ${
+          showForm
+            ? "lg:grid-cols-[500px_minmax(0,1fr)]"
+            : "lg:grid-cols-[minmax(0,561px)_minmax(0,391px)] lg:pr-0"
+        }`}
+      >
+        {showForm ? (
+          <>
+            <div className="space-y-14 lg:order-2 lg:self-center lg:justify-self-end lg:text-right">
+              {infoBlocks}
+            </div>
+            {/* 원래 크기(폭 624px)의 0.8배. 모바일에서는 입력하기 쉽게 그대로 둔다 */}
+            <div className="w-full max-w-[624px] space-y-10 lg:order-1 lg:[zoom:0.8]">
+              {formIntro && (
+                <p className="whitespace-pre-wrap text-sm font-medium leading-relaxed text-neutral-900">
+                  {formIntro}
+                </p>
+              )}
+              <ContactForm />
+            </div>
+          </>
+        ) : (
+          infoBlocks
         )}
       </section>
 
@@ -119,30 +144,18 @@ export default async function ContactPage() {
         </section>
       )}
 
-      {(showForm || hasBody) && (
-        <section className="mx-auto w-full max-w-[680px] space-y-10 px-7 py-14">
-          {showForm && (
-            <>
-              {formIntro && (
-                <p className="whitespace-pre-wrap text-sm font-medium leading-relaxed text-neutral-900">
-                  {formIntro}
-                </p>
-              )}
-              <ContactForm />
-            </>
+      {hasBody && (
+        <section className="mx-auto w-full max-w-[680px] px-7 py-14">
+          {content ? (
+            <div
+              className="prose prose-neutral max-w-none prose-headings:font-medium prose-headings:tracking-tight prose-p:text-neutral-600 prose-a:text-neutral-900 prose-img:rounded"
+              dangerouslySetInnerHTML={{ __html: content }}
+            />
+          ) : (
+            <div className="whitespace-pre-wrap text-sm font-medium leading-relaxed text-neutral-900">
+              {body}
+            </div>
           )}
-
-          {hasBody &&
-            (content ? (
-              <div
-                className="prose prose-neutral max-w-none prose-headings:font-medium prose-headings:tracking-tight prose-p:text-neutral-600 prose-a:text-neutral-900 prose-img:rounded"
-                dangerouslySetInnerHTML={{ __html: content }}
-              />
-            ) : (
-              <div className="whitespace-pre-wrap text-sm font-medium leading-relaxed text-neutral-900">
-                {body}
-              </div>
-            ))}
         </section>
       )}
 

@@ -58,3 +58,13 @@ html[data-menu-open] [data-pv-desktop-title] {
 .map-mono img[src*="map.naver.net/styles"] {
   filter: grayscale(1) brightness(1.04) contrast(0.92);
 }
+
+/* About: 전체를 Noto Sans KR 얇은 굵기로 (글꼴은 페이지에서 --font-thin 으로 넘긴다) */
+.all-thin,
+.all-thin * {
+  font-family: var(--font-thin), sans-serif !important;
+  font-weight: 300 !important;
+}
+.all-thin .is-bold {
+  font-weight: 500 !important;
+}
