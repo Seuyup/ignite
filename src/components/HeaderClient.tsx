@@ -3,10 +3,17 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Montserrat } from "next/font/google";
 import type { NavItem } from "@/lib/navigation";
 
 const SCROLL_THRESHOLD = 10;
 const CATEGORIES = new Set(["architecture", "interior"]);
+
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  weight: ["400"],
+  display: "swap",
+});
 
 type Props = { navItems: NavItem[]; logoHtml?: string };
 
@@ -19,6 +26,10 @@ export function HeaderClient({ navItems, logoHtml }: Props) {
   const pathname = usePathname();
 
   const isHome = pathname === "/";
+  /** Projects·About·Contact 는 PC 에서 햄버거 대신 가로 메뉴를 쓴다 */
+  const isProjects = pathname.startsWith("/projects");
+  const isWideNav =
+    isProjects || pathname === "/contact" || pathname === "/about";
   const isProjectDetail =
     pathname.startsWith("/projects/") &&
     !CATEGORIES.has(pathname.split("/").pop() ?? "");
@@ -83,11 +94,19 @@ export function HeaderClient({ navItems, logoHtml }: Props) {
       </div>
 
       <header
-        className={`fixed left-0 right-0 top-0 z-[55] bg-[#F5F4F0] md:bg-transparent transition-transform duration-300 ${
+        className={`fixed left-0 right-0 top-0 z-[55] bg-[#F5F4F0] transition-transform duration-300 ${
+          isWideNav ? "" : "md:bg-transparent"
+        } ${
           hidden && !menuOpen ? "-translate-y-full" : "translate-y-0"
         }`}
       >
-        <div className="flex items-center justify-between px-6 py-5 md:px-10">
+        <div
+          className={`flex items-center justify-between px-6 py-5 ${
+            isWideNav
+              ? "md:mx-auto md:h-[137px] md:max-w-[980px] md:items-start md:px-6 min-[1030px]:px-0 md:pb-0 md:pt-[34px]"
+              : "md:px-10"
+          }`}
+        >
           <Link
             href="/"
             className="relative z-[60]"
@@ -104,9 +123,52 @@ export function HeaderClient({ navItems, logoHtml }: Props) {
               </span>
             )}
           </Link>
+          {isWideNav && (
+            <nav
+              aria-label="사이트"
+              className={`${montserrat.className} mr-[57px] mt-2 hidden gap-[68px] text-xs leading-[23px] md:flex`}
+            >
+              {navItems.map((item) => {
+                const section = item.href.split("/")[1];
+                const active = pathname.split("/")[1] === section;
+                return (
+                  <div key={item.label} className="relative">
+                    <Link
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={`transition-colors hover:text-[#a0a09f] ${
+                        active ? "text-[#a0a09f]" : "text-[#2f2e2e]"
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                    {/* Projects 안에서는 분류를 바로 아래에 보여준다 */}
+                    {active && isProjects && item.children && (
+                      <ul className="absolute left-0 top-full mt-2 flex gap-4 whitespace-nowrap text-[11px]">
+                        {item.children.map((child) => (
+                          <li key={child.href}>
+                            <Link
+                              href={child.href}
+                              className={`transition-colors hover:text-[#a0a09f] ${
+                                pathname === child.href
+                                  ? "text-[#2f2e2e] underline underline-offset-4"
+                                  : "text-[#a0a09f]"
+                              }`}
+                            >
+                              {child.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                );
+              })}
+            </nav>
+          )}
           <button
             type="button"
-            className={`header__toggle relative z-[60] flex h-8 w-8 items-center justify-center ${menuOpen ? "active" : ""}`}
+            className={`${isWideNav ? "md:hidden " : ""}header__toggle relative z-[60] flex h-8 w-8 items-center justify-center ${menuOpen ? "active" : ""}`}
             onClick={() => {
               setMenuOpen((open) => {
                 if (open) setNavListKey((k) => k + 1);

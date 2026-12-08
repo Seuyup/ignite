@@ -7,9 +7,14 @@ export function SiteFooter() {
 
   const isHome = pathname === "/";
   const isAdmin = pathname.startsWith("/admin");
-  const isProjectDetail = pathname.startsWith("/projects/") && !isCategory(pathname);
 
-  if (isHome || isAdmin || isProjectDetail) return null;
+  // Projects·About·Contact 는 페이지 안의 푸터를 쓰거나(목록) 푸터가 없다(상세)
+  const hasOwnFooter =
+    pathname.startsWith("/projects") ||
+    pathname === "/contact" ||
+    pathname === "/about";
+
+  if (isHome || isAdmin || hasOwnFooter) return null;
 
   return (
     <footer className="relative z-40 md:pointer-events-none md:fixed md:bottom-0 md:left-0 md:right-0">
@@ -26,11 +31,4 @@ export function SiteFooter() {
       </div>
     </footer>
   );
-}
-
-const CATEGORIES = ["architecture", "interior"];
-
-function isCategory(pathname: string): boolean {
-  const slug = pathname.split("/").pop();
-  return CATEGORIES.includes(slug ?? "");
 }

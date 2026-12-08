@@ -14,24 +14,24 @@ import type { ProjectDetail } from "@/lib/projects";
 const WHEEL_THRESHOLD = 30;
 
 const PV_CLASSES = {
-  root: "relative h-[calc(100dvh-72px)] w-full overscroll-y-none bg-[#F5F4F0] md:-mt-[72px] md:h-dvh md:bg-transparent",
+  root: "relative h-[calc(100dvh-72px)] w-full overscroll-y-none bg-[#F5F4F0] md:mt-[65px] md:h-[calc(100dvh-137px)] md:bg-transparent",
   imageShell: "relative h-full min-h-0 overflow-hidden",
   swiperInner: "relative h-full min-h-0 w-full",
   horizontalSlide:
-    "!flex items-center justify-center px-4 pb-[calc(1.5rem+1.5rem+1.25rem+env(safe-area-inset-bottom,0px))] md:px-[10%] md:pt-[72px] md:pb-[calc(2rem+2rem+1.25rem)]",
+    "!flex items-center justify-center px-4 pb-[calc(1.5rem+1.5rem+1.25rem+env(safe-area-inset-bottom,0px))] md:px-[10%] md:pt-10 md:pb-[calc(2rem+2rem+1.25rem)]",
   imageFrame:
     "relative h-full min-h-0 w-[86%] max-h-[90dvh] md:h-full md:w-full md:max-h-full",
   imageFit: "pointer-events-none object-contain md:!object-cover md:object-center",
   navHitOuter:
-    "absolute top-0 z-20 hidden h-full items-center md:flex md:pointer-events-none md:top-[72px] md:h-auto md:bottom-[calc(2rem+2rem+1.25rem)] md:w-[40%]",
+    "absolute top-0 z-20 hidden h-full items-center md:flex md:pointer-events-none md:top-10 md:h-auto md:bottom-[calc(2rem+2rem+1.25rem)] md:w-[40%]",
   navHitStripBtn:
     "group/strip flex h-full w-32 shrink-0 cursor-pointer items-center justify-start border-0 bg-transparent p-0 pl-6 text-neutral-900 md:pl-10 pointer-events-auto",
   navHitStripBtnEnd:
     "group/strip flex h-full w-32 shrink-0 cursor-pointer items-center justify-end border-0 bg-transparent p-0 pr-6 text-neutral-900 md:pr-10 pointer-events-auto",
   metaScroll:
-    "box-border flex h-full w-full items-center justify-center overflow-y-auto bg-[#F5F4F0] px-8 py-10 pb-[calc(1.5rem+1.5rem+1.25rem+2.5rem+env(safe-area-inset-bottom,0px))] md:px-[10%] md:pt-[72px] md:py-14 md:pb-[calc(2rem+2rem+1.25rem+1.5rem)]",
+    "box-border flex h-full w-full items-center justify-center overflow-y-auto bg-[#F5F4F0] px-8 py-10 pb-[calc(1.5rem+1.5rem+1.25rem+2.5rem+env(safe-area-inset-bottom,0px))] md:px-[10%] md:py-10 md:pb-[calc(2rem+2rem+1.25rem+1.5rem)]",
   desktopImageTitle:
-    "pointer-events-none absolute left-[10%] right-[10%] top-0 z-[56] hidden h-[72px] items-end justify-end pb-2 md:flex",
+    "pointer-events-none absolute left-[10%] right-[10%] top-0 z-[56] hidden h-10 items-end justify-end pb-2 md:flex",
   desktopMetaLine:
     "pointer-events-none absolute bottom-0 left-0 right-0 z-40 hidden px-6 py-6 text-center text-xs leading-relaxed text-neutral-700 md:block md:px-24 md:py-8 md:pr-28",
   desktopPaging:

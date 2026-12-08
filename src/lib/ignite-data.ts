@@ -1,10 +1,21 @@
 import { connectDB } from "@/lib/mongodb";
 import { logDbFailure } from "@/lib/db-log";
 import { Menu as Ignite } from "@/lib/models/Menu";
+import {
+  DEFAULT_CONTACT_CONTENT,
+  parseContactContent,
+  type ContactContent,
+} from "@/lib/contact-content";
+import {
+  DEFAULT_ABOUT_CONTENT,
+  parseAboutContent,
+  type AboutContent,
+} from "@/lib/about-content";
 
 export const IGNITE_TYPE_STUDIO = "studio" as const;
 export const IGNITE_TYPE_HOME = "home" as const;
 export const IGNITE_TYPE_CONTACT = "contact" as const;
+export const IGNITE_TYPE_ABOUT = "about" as const;
 
 export type IgniteSeo = {
   title: string;
@@ -385,7 +396,51 @@ export async function upsertHomeImages(images: HomeImage[]): Promise<void> {
   await upsertHomeContents({ ...current, images });
 }
 
+/* ── About ── */
+
+export async function getAboutContent(): Promise<AboutContent> {
+  try {
+    await connectDB();
+    const doc = await Ignite.findOne({ type: IGNITE_TYPE_ABOUT }).lean();
+    return parseAboutContent((doc as { contents?: unknown } | null)?.contents);
+  } catch (err) {
+    logDbFailure("ignite-data.getAboutContent", err);
+    return DEFAULT_ABOUT_CONTENT;
+  }
+}
+
+export async function upsertAboutContent(contents: AboutContent): Promise<void> {
+  await connectDB();
+  await Ignite.findOneAndUpdate(
+    { type: IGNITE_TYPE_ABOUT },
+    { $set: { contents } },
+    { upsert: true, new: true },
+  );
+}
+
 /* ── Contact ── */
+
+export async function getContactContent(): Promise<ContactContent> {
+  try {
+    await connectDB();
+    const doc = await Ignite.findOne({ type: IGNITE_TYPE_CONTACT }).lean();
+    return parseContactContent((doc as { contents?: unknown } | null)?.contents);
+  } catch (err) {
+    logDbFailure("ignite-data.getContactContent", err);
+    return DEFAULT_CONTACT_CONTENT;
+  }
+}
+
+export async function upsertContactContent(
+  contents: ContactContent,
+): Promise<void> {
+  await connectDB();
+  await Ignite.findOneAndUpdate(
+    { type: IGNITE_TYPE_CONTACT },
+    { $set: { contents } },
+    { upsert: true, new: true },
+  );
+}
 
 export async function getContactBody(): Promise<string> {
   return getIgniteBody(IGNITE_TYPE_CONTACT);

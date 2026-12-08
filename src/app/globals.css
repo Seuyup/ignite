@@ -53,3 +53,8 @@ html[data-menu-open] [data-pv-desktop-title] {
 .header__toggle.active span:last-child {
   transform: rotate(-45deg) translate(2px, -2px);
 }
+
+/* Contact 지도: 타일만 흑백으로 (핀·말풍선은 원래 색) */
+.map-mono img[src*="map.naver.net/styles"] {
+  filter: grayscale(1) brightness(1.04) contrast(0.92);
+}

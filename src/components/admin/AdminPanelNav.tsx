@@ -60,6 +60,14 @@ export function AdminPanelNav({ categories, activeCategory }: Props) {
           </svg>
         </button>
         <Link
+          href="/admin/about"
+          className={`rounded-md px-2 py-1 transition-colors ${
+            pathname.startsWith("/admin/about") ? activeClass : inactiveClass
+          }`}
+        >
+          About
+        </Link>
+        <Link
           href="/admin/studio"
           className={`rounded-md px-2 py-1 transition-colors ${
             pathname.startsWith("/admin/studio") ? activeClass : inactiveClass

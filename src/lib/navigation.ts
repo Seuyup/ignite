@@ -73,5 +73,10 @@ export async function getNavItems(): Promise<NavItem[]> {
     items.push({ label: "Contact", href: "/contact" });
   }
 
+  // About 은 코드에 있는 페이지라 DB 메뉴에 없으면 Projects 다음에 넣는다
+  if (!items.some((item) => item.href === "/about")) {
+    items.splice(1, 0, { label: "About", href: "/about" });
+  }
+
   return items;
 }

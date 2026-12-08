@@ -13,6 +13,10 @@ export type StudioMapProps = {
   showMapTypeControl?: boolean;
   scrollWheel?: boolean;
   draggable?: boolean;
+  /** 마커 위에 띄울 이름 */
+  markerLabel?: string;
+  /** 지도 영역의 크기·테두리 */
+  className?: string;
 };
 
 declare global {
@@ -28,6 +32,9 @@ const MAP_TYPE_MAP: Record<string, () => naver.maps.MapTypeId> = {
   TERRAIN: () => naver.maps.MapTypeId.TERRAIN,
 };
 
+const RED_PIN =
+  '<svg width="26" height="38" viewBox="0 0 26 38" aria-hidden="true"><path d="M13 0C5.8 0 0 5.8 0 13c0 9.7 13 25 13 25s13-15.300 13-25C26 5.8 20.200 0 13 0z" fill="#ea4335" stroke="#b31412"/><circle cx="13" cy="13" r="4.500" fill="#b31412"/></svg>';
+
 export default function StudioMap({
   lat,
   lng,
@@ -38,6 +45,8 @@ export default function StudioMap({
   showMapTypeControl = false,
   scrollWheel = false,
   draggable = true,
+  markerLabel,
+  className = "h-[400px] rounded-lg border border-neutral-200",
 }: StudioMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<naver.maps.Map | null>(null);
@@ -86,7 +95,28 @@ export default function StudioMap({
     const marker = new naver.maps.Marker({
       position,
       map,
+      ...(markerLabel
+        ? { icon: { content: RED_PIN, anchor: new naver.maps.Point(13, 38) } }
+        : {}),
     });
+
+    if (markerLabel) {
+      const el = document.createElement("div");
+      el.style.cssText = "padding:6px 12px 14px;color:#2f2e2e;min-width:130px;";
+      const close = document.createElement("button");
+      close.type = "button";
+      close.textContent = "×";
+      close.setAttribute("aria-label", "닫기");
+      close.style.cssText = "display:block;margin-left:auto;font-size:20px;line-height:1;";
+      const name = document.createElement("p");
+      name.textContent = markerLabel;
+      name.style.cssText = "font-size:13px;";
+      el.append(close, name);
+      const info = new naver.maps.InfoWindow({ content: el, borderWidth: 0 });
+      close.onclick = () => info.close();
+      naver.maps.Event.addListener(marker, "click", () => info.open(map, marker));
+      info.open(map, marker);
+    }
 
     markerRef.current = marker;
     mapInstanceRef.current = map;
@@ -96,7 +126,7 @@ export default function StudioMap({
       mapInstanceRef.current = null;
       markerRef.current = null;
     };
-  }, [lat, lng, mapType, zoom, showZoomControl, showScaleControl, showMapTypeControl, scrollWheel, draggable]);
+  }, [lat, lng, mapType, zoom, showZoomControl, showScaleControl, showMapTypeControl, scrollWheel, draggable, markerLabel]);
 
   const openNaverMap = useCallback(() => {
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -130,7 +160,7 @@ export default function StudioMap({
     <div className="relative">
       <div
         ref={containerRef}
-        className="relative z-0 h-[400px] w-full rounded-lg border border-neutral-200"
+        className={`relative z-0 w-full ${className}`}
       />
       <button
         type="button"

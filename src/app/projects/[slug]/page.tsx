@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DesktopSideNav } from "@/components/DesktopSideNav";
+import { InfoFooter } from "@/components/InfoFooter";
 import { ProjectViewer } from "@/components/ProjectViewer";
 import { ProjectsGrid } from "@/components/ProjectsGrid";
-import { getNavItems } from "@/lib/navigation";
 import {
   getProjectBySlug,
   getProjectsByMenuId,
   getProjectDetailsByMenuId,
 } from "@/lib/project-queries";
-import { getProjectCategories, getIgniteSeoById } from "@/lib/ignite-data";
+import {
+  getContactContent,
+  getProjectCategories,
+  getIgniteSeoById,
+} from "@/lib/ignite-data";
 import { DEFAULT_OG_IMAGE } from "@/lib/constants";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -75,12 +78,13 @@ export default async function ProjectSlugPage({ params }: Props) {
   const category = categories.find((c) => c.type === slug);
 
   if (category) {
-    const [projects, navItems] = await Promise.all([
+    const [projects, contact] = await Promise.all([
       getProjectsByMenuId(category.id),
-      getNavItems(),
+      getContactContent(),
     ]);
     return (
-      <div className="min-h-[calc(100dvh-72px)]">
+      // PC 헤더 높이 137px = main 의 72px + 65px
+      <div className="min-h-[calc(100dvh-72px)] md:pt-[65px]">
         {/* Mobile: category nav at top (vertical) */}
         <nav className="space-y-1 px-6 pt-8 md:hidden">
           {categories.map((cat) => (
@@ -98,15 +102,12 @@ export default async function ProjectSlugPage({ params }: Props) {
           ))}
         </nav>
 
-        <div className="flex">
-          <DesktopSideNav navItems={navItems} />
-
-          <div className="flex-1 px-6 py-10 md:px-0 md:py-24">
-            <ProjectsGrid projects={projects} />
-          </div>
-
-          <div className="hidden w-[230px] flex-shrink-0 md:block" />
+        {/* 넓은 화면은 좌우 여백 190px */}
+        <div className="w-full px-4 pt-6 md:px-6 md:pt-0 xl:px-[190px]">
+          <ProjectsGrid projects={projects} />
         </div>
+
+        <InfoFooter block={contact.blocks[0]} />
       </div>
     );
   }
