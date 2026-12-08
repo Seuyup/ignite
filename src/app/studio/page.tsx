@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { DesktopSideNav } from "@/components/DesktopSideNav";
+import { InfoFooter } from "@/components/InfoFooter";
 import {
+  getContactContent,
   getStudioBodies,
   getStudioLocation,
   getIgniteSeo,
   IGNITE_TYPE_STUDIO,
 } from "@/lib/ignite-data";
-import { getNavItems } from "@/lib/navigation";
 import { sanitizeRichHtml } from "@/lib/sanitize-html";
 import StudioMapLoader from "@/components/StudioMapLoader";
 import type { NaverMapType } from "@/lib/map-tiles";
@@ -56,10 +56,10 @@ function renderHtmlBlock(raw: string) {
 }
 
 export default async function StudioPage() {
-  const [{ bodyTop, bodyBottom }, location, navItems] = await Promise.all([
+  const [{ bodyTop, bodyBottom }, location, contact] = await Promise.all([
     getStudioBodies(),
     getStudioLocation(),
-    getNavItems(),
+    getContactContent(),
   ]);
 
   const hasTop = !!bodyTop.trim();
@@ -68,52 +68,40 @@ export default async function StudioPage() {
   const hasAny = hasTop || hasLocation || hasBottom;
 
   return (
-    <div className="min-h-[calc(100dvh-72px)]">
-      <div className="flex">
-        <DesktopSideNav navItems={navItems} />
+    // PC 헤더 높이 137px = main 의 72px + 65px
+    <div className="min-h-[calc(100dvh-72px)] md:pt-[65px]">
+      <h1 className="sr-only">Studio</h1>
 
-        <div className="flex flex-1 flex-col px-6 py-16 md:flex-row md:px-10 md:py-24 lg:px-0">
-          {/* Mobile - label */}
-          <div className="mb-10 md:mb-0 md:hidden">
-            <h1 className="text-sm font-medium text-neutral-900">Studio</h1>
+      {/* 폭 980px. 관리자 HTML 의 좌우 여백 20px 과 지도의 여백을 맞춘다 */}
+      <div className="mx-auto w-full max-w-[980px] pb-16 pt-10 md:pt-[65px]">
+        {hasTop && renderHtmlBlock(bodyTop)}
+
+        {hasLocation && (
+          <div className="px-5">
+            <StudioMapLoader
+              lat={location.lat}
+              lng={location.lng}
+              mapType={location.mapType as NaverMapType}
+              zoom={location.zoom}
+              showZoomControl={location.showZoomControl}
+              showScaleControl={location.showScaleControl}
+              showMapTypeControl={location.showMapTypeControl}
+              scrollWheel={location.scrollWheel}
+              draggable={location.draggable}
+            />
           </div>
+        )}
 
-          {/* Content */}
-          <div className="w-full md:mx-auto md:w-[55%] md:max-w-[680px] md:flex-shrink-0">
-          {hasTop && renderHtmlBlock(bodyTop)}
+        {hasBottom && <div>{renderHtmlBlock(bodyBottom)}</div>}
 
-          {hasLocation && (
-            <div>
-              <StudioMapLoader
-                lat={location.lat}
-                lng={location.lng}
-                mapType={location.mapType as NaverMapType}
-                zoom={location.zoom}
-                showZoomControl={location.showZoomControl}
-                showScaleControl={location.showScaleControl}
-                showMapTypeControl={location.showMapTypeControl}
-                scrollWheel={location.scrollWheel}
-                draggable={location.draggable}
-              />
-            </div>
-          )}
-
-          {hasBottom && (
-            <div>
-              {renderHtmlBlock(bodyBottom)}
-            </div>
-          )}
-
-          {!hasAny && (
-            <p className="text-sm text-neutral-500">
-              스튜디오 소개가 준비 중입니다.
-            </p>
-          )}
-          </div>
-        </div>
-
-        <div className="hidden w-[230px] flex-shrink-0 md:block" />
+        {!hasAny && (
+          <p className="px-5 text-sm text-neutral-500">
+            스튜디오 소개가 준비 중입니다.
+          </p>
+        )}
       </div>
+
+      <InfoFooter block={contact.blocks[0]} />
     </div>
   );
 }

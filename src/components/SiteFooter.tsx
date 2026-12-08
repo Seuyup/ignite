@@ -8,11 +8,10 @@ export function SiteFooter() {
   const isHome = pathname === "/";
   const isAdmin = pathname.startsWith("/admin");
 
-  // Projects·About·Contact 는 페이지 안의 푸터를 쓰거나(목록) 푸터가 없다(상세)
+  // Projects·About·Studio·Contact 는 페이지 안의 푸터를 쓰거나(목록) 푸터가 없다(상세)
   const hasOwnFooter =
     pathname.startsWith("/projects") ||
-    pathname === "/contact" ||
-    pathname === "/about";
+    ["/about", "/studio", "/contact"].includes(pathname);
 
   if (isHome || isAdmin || hasOwnFooter) return null;
 

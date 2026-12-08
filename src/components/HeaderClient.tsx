@@ -26,10 +26,10 @@ export function HeaderClient({ navItems, logoHtml }: Props) {
   const pathname = usePathname();
 
   const isHome = pathname === "/";
-  /** Projects·About·Contact 는 PC 에서 햄버거 대신 가로 메뉴를 쓴다 */
+  /** Projects·About·Studio·Contact 는 PC 에서 햄버거 대신 가로 메뉴를 쓴다 */
   const isProjects = pathname.startsWith("/projects");
   const isWideNav =
-    isProjects || pathname === "/contact" || pathname === "/about";
+    isProjects || ["/about", "/studio", "/contact"].includes(pathname);
   const isProjectDetail =
     pathname.startsWith("/projects/") &&
     !CATEGORIES.has(pathname.split("/").pop() ?? "");

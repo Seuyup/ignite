@@ -9,5 +9,6 @@ export default async function ProjectsPage() {
   if (first) {
     redirect(`/projects/${first.type}`);
   }
-  redirect("/");
+  // "/" 는 여기로 돌아오므로 기본 분류로 보낸다 (순환 방지)
+  redirect("/projects/architecture");
 }
