@@ -60,7 +60,7 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <InfoFooter block={contact.blocks[0]} />
+      <InfoFooter block={contact.blocks[0]} fixed />
     </div>
   );
 }

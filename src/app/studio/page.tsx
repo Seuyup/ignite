@@ -49,7 +49,7 @@ export default async function StudioPage() {
 
       <AboutPeople about={about} />
 
-      <InfoFooter block={contact.blocks[0]} />
+      <InfoFooter block={contact.blocks[0]} fixed />
     </div>
   );
 }
