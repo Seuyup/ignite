@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { InfoFooter } from "@/components/InfoFooter";
+import { aboutFont } from "@/lib/about-font";
 import {
   getContactContent,
   getStudioBodies,
@@ -69,7 +70,9 @@ export default async function StudioPage() {
 
   return (
     // PC 헤더 높이 137px = main 의 72px + 65px
-    <div className="min-h-[calc(100dvh-72px)] md:pt-[65px]">
+    <div
+      className={`${aboutFont.variable} all-noto min-h-[calc(100dvh-72px)] md:pt-[65px]`}
+    >
       <h1 className="sr-only">Studio</h1>
 
       {/* 폭 980px. 관리자 HTML 의 좌우 여백 20px 과 지도의 여백을 맞춘다 */}

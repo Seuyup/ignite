@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Noto_Sans_KR } from "next/font/google";
 import { InfoFooter } from "@/components/InfoFooter";
 import { R2Image } from "@/components/R2Image";
 import { EMPTY_STAFF, type AboutStaff } from "@/lib/about-content";
@@ -10,15 +9,9 @@ import {
   IGNITE_TYPE_ABOUT,
 } from "@/lib/ignite-data";
 import { DEFAULT_OG_IMAGE } from "@/lib/constants";
+import { aboutFont } from "@/lib/about-font";
 
 export const dynamic = "force-dynamic";
-
-const thinFont = Noto_Sans_KR({
-  weight: ["300", "500"],
-  display: "swap",
-  preload: false,
-  variable: "--font-thin",
-});
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getIgniteSeo(IGNITE_TYPE_ABOUT);
@@ -106,7 +99,7 @@ export default async function AboutPage() {
 
   return (
     // PC 헤더 높이 137px = main 의 72px + 65px
-    <div className={`${thinFont.variable} all-thin min-h-[calc(100dvh-72px)] text-[#2f2e2e] md:pt-[65px]`}>
+    <div className={`${aboutFont.variable} all-thin min-h-[calc(100dvh-72px)] text-[#2f2e2e] md:pt-[65px]`}>
       <h1 className="sr-only">About</h1>
 
       <section className="mx-auto w-full max-w-[980px] px-5 pb-14 pt-10 md:pt-[65px]">
@@ -125,12 +118,12 @@ export default async function AboutPage() {
       </section>
 
       {(leadName || leadProfile) && (
-        <section className="mx-auto w-full max-w-[980px] px-5 pb-16 pt-[50px] md:px-[38px]">
-          <h2 className="text-xl leading-7">{about.leadLabel}</h2>
-          <p className="is-bold mt-9 text-[22px] leading-[30.8px]">{leadName}</p>
+        <section className="mx-auto w-full max-w-[980px] px-5 pb-16 pt-[120px] md:px-[38px]">
+          <h2 className="is-regular text-base leading-[22px]">{about.leadLabel}</h2>
+          <p className="is-bold mt-1.5 text-[22px] leading-[30.8px]">{leadName}</p>
           <div className="text-sm leading-[19.6px]">
             {leadProfile.split(/\r?\n/).map((line, i) => (
-              <p key={i}>
+              <p key={i} className={line.startsWith("|") ? "is-bold" : undefined}>
                 {line || " "}
               </p>
             ))}

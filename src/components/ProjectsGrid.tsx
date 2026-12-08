@@ -2,18 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Noto_Sans_KR } from "next/font/google";
 import { R2Image } from "@/components/R2Image";
 import type { Project } from "@/lib/projects";
 
 type Props = { projects: Project[] };
-
-/** 사진 위 프로젝트 이름용 얇은 글꼴 */
-const thinFont = Noto_Sans_KR({
-  weight: "300",
-  display: "swap",
-  preload: false,
-});
 
 const BATCH_SIZE = 9;
 
@@ -69,7 +61,7 @@ export function ProjectsGrid({ projects }: Props) {
                 <div className="absolute inset-0 bg-gradient-to-br from-neutral-200 to-neutral-100" />
               )}
               <div className="absolute inset-0 hidden items-center justify-center break-keep bg-black/65 px-6 text-center text-[20.8px] leading-[26px] text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:hover)]:flex">
-                <h3 className={thinFont.className}>{p.title}</h3>
+                <h3>{p.title}</h3>
               </div>
             </div>
             {/* 마우스가 없는 기기는 사진 아래에 제목을 보여준다 */}

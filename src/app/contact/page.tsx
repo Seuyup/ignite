@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Nanum_Gothic } from "next/font/google";
+import { Nanum_Gothic, Noto_Sans_KR } from "next/font/google";
 import {
   getContactBody,
   getContactContent,
@@ -22,8 +22,12 @@ const nanum = Nanum_Gothic({
   preload: false,
 });
 
-/** 상호에 쓰는 글꼴 */
-const HELVETICA = "font-[Helvetica,Arial,sans-serif]";
+/** 상호에 쓰는 글꼴. 상단 로고와 같게 앞은 500, 뒤는 300 굵기 */
+const titleFont = Noto_Sans_KR({
+  weight: ["300", "500"],
+  display: "swap",
+  preload: false,
+});
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getIgniteSeo(IGNITE_TYPE_CONTACT);
@@ -52,16 +56,18 @@ export async function generateMetadata(): Promise<Metadata> {
 function InfoBlock({ block, main }: { block: ContactBlock; main: boolean }) {
   return (
     <div className={`${nanum.className} text-sm font-bold leading-4 text-[#2f2e2e]`}>
-      <h2 className={`${HELVETICA} mb-3.5 h-11 whitespace-nowrap leading-[44px]`}>
-        <span className={`font-bold ${main ? "text-[38px]" : "text-[28px]"}`}>
+      <h2
+        className={`${titleFont.className} h-9 whitespace-nowrap leading-9 tracking-tight`}
+      >
+        <span className={`font-medium ${main ? "text-[38px]" : "text-[28px]"}`}>
           {block.title}
         </span>{" "}
-        <span className="text-[28px] font-normal">{block.titleSuffix}</span>
+        <span className="text-[28px] font-light">{block.titleSuffix}</span>
       </h2>
-      {block.company && <p className="mb-4">{block.company}</p>}
-      {block.address && <p>{block.address}</p>}
-      {block.addressEn && <p>{block.addressEn}</p>}
-      <div className="mt-10">
+      {block.company && <p className="mb-4 mt-2">{block.company}</p>}
+      {block.address && <p className="font-normal">{block.address}</p>}
+      {block.addressEn && <p className="font-normal">{block.addressEn}</p>}
+      <div className="mt-10 font-normal">
         {block.tel && (
           <p>
             Tel : <a href={`tel:${block.tel}`}>{block.tel}</a>

@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Montserrat } from "next/font/google";
+import { Montserrat, Noto_Sans_KR } from "next/font/google";
 import type { NavItem } from "@/lib/navigation";
 
 const SCROLL_THRESHOLD = 10;
@@ -14,6 +14,32 @@ const montserrat = Montserrat({
   weight: ["400"],
   display: "swap",
 });
+
+const logoFont = Noto_Sans_KR({
+  weight: ["300", "500"],
+  display: "swap",
+  preload: false,
+});
+
+/** 글자 로고: 첫 단어는 500, 나머지는 300 굵기. 그림 로고는 저장된 HTML 그대로 쓴다. */
+function Logo({ html }: { html?: string }) {
+  const text = (html ?? "")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .trim();
+  if (html && (!text || /<(img|svg)\b/i.test(html))) {
+    return <span dangerouslySetInnerHTML={{ __html: html }} />;
+  }
+  const [first, ...rest] = (text || "IGNITE").split(/\s+/);
+  return (
+    <span
+      className={`${logoFont.className} text-[1.5rem] tracking-tight text-neutral-900`}
+    >
+      <span className="font-medium">{first}</span>
+      {rest.length > 0 && <span className="font-light"> {rest.join(" ")}</span>}
+    </span>
+  );
+}
 
 type Props = { navItems: NavItem[]; logoHtml?: string };
 
@@ -115,13 +141,7 @@ export function HeaderClient({ navItems, logoHtml }: Props) {
               setNavListKey((k) => k + 1);
             }}
           >
-            {logoHtml ? (
-              <span dangerouslySetInnerHTML={{ __html: logoHtml }} />
-            ) : (
-              <span className="text-[1.5rem] font-medium tracking-tight text-neutral-900">
-                IGNITE
-              </span>
-            )}
+            <Logo html={logoHtml} />
           </Link>
           {isWideNav && (
             <nav
