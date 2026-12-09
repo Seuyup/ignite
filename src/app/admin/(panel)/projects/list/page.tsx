@@ -14,7 +14,7 @@ export const metadata = {
   title: "프로젝트 목록",
 };
 
-const LIMITS = [10, 20, 50, 100] as const;
+const LIMITS = [10, 20, 30, 50, 100] as const;
 
 function parseIntSafe(v: string | undefined, fallback: number): number {
   const n = Number.parseInt(v ?? "", 10);
@@ -46,8 +46,8 @@ export default async function AdminProjectListPage({ searchParams }: Props) {
       redirect(`/admin/projects/list?category=${categories[0].id}`);
     }
   }
-  let limit = parseIntSafe(sp.limit, 10);
-  if (!LIMITS.includes(limit as (typeof LIMITS)[number])) limit = 10;
+  let limit = parseIntSafe(sp.limit, 30);
+  if (!LIMITS.includes(limit as (typeof LIMITS)[number])) limit = 30;
   const page = Math.max(1, parseIntSafe(sp.page, 1));
 
   const [result, trashCount] = await Promise.all([

@@ -10,7 +10,7 @@ export type { AdminProjectEditPayload, AdminProjectRow } from "@/lib/admin-proje
 export { projectListDisplayDate } from "@/lib/admin-project-shared";
 
 const ACTIVE = { deletedAt: null } as const;
-const LIMIT_OPTIONS = [10, 20, 50, 100] as const;
+const LIMIT_OPTIONS = [10, 20, 30, 50, 100] as const;
 
 function escapeRegex(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -86,7 +86,7 @@ export async function listProjectsPaginated(options: {
     const requestedPage = Math.max(1, page);
     const safeLimit = LIMIT_OPTIONS.includes(limit as (typeof LIMIT_OPTIONS)[number])
       ? limit
-      : 10;
+      : 30;
 
     const filter: Record<string, unknown> = { ...ACTIVE };
     if (menu_id && menu_id.trim()) {
@@ -148,7 +148,7 @@ export async function listTrashedProjectsPaginated(options: {
       options.limit as (typeof LIMIT_OPTIONS)[number],
     )
       ? options.limit
-      : 10;
+      : 30;
 
     const filter = { deletedAt: { $ne: null } };
     const total = await Project.countDocuments(filter);
@@ -214,7 +214,7 @@ export async function reorderProjectsOnPage(options: {
     const { page, limit, search, menu_id, orderedIds } = options;
     const safeLimit = LIMIT_OPTIONS.includes(limit as (typeof LIMIT_OPTIONS)[number])
       ? limit
-      : 10;
+      : 30;
     const safePage = Math.max(1, page);
 
     const filter: Record<string, unknown> = { ...ACTIVE };
