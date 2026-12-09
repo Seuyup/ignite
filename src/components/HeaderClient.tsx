@@ -32,11 +32,16 @@ export function Logo({ html }: { html?: string }) {
   }
   const [first, ...rest] = (text || "IGNITE").split(/\s+/);
   return (
-    <span
-      className={`${logoFont.className} text-[1.5rem] tracking-tight text-neutral-900`}
-    >
-      <span className="font-medium">{first}</span>
-      {rest.length > 0 && <span className="font-light"> {rest.join(" ")}</span>}
+    <span className="inline-flex items-center gap-2.5">
+      {/* 회사 CI (public/ci.svg) */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/ci.svg" alt="" width={25} height={36} className="h-9 w-auto" />
+      <span
+        className={`${logoFont.className} text-[1.5rem] tracking-tight text-neutral-900`}
+      >
+        <span className="font-medium">{first}</span>
+        {rest.length > 0 && <span className="font-light"> {rest.join(" ")}</span>}
+      </span>
     </span>
   );
 }
