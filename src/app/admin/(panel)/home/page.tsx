@@ -12,7 +12,7 @@ export default async function AdminHomePage() {
         홈 관리
       </h1>
       <p className="mt-2 text-sm text-neutral-500">
-        헤더 로고 및 슬라이드쇼 이미지를 관리합니다.
+        홈페이지 왼쪽 위의 로고를 관리합니다.
       </p>
       <div className="mt-8">
         <AdminHomeForm initialLogoHtml={logoHtml} initialImages={images} initialSeo={seo} />

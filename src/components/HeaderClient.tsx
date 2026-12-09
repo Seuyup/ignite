@@ -22,7 +22,7 @@ const logoFont = Noto_Sans_KR({
 });
 
 /** 글자 로고: 첫 단어는 500, 나머지는 300 굵기. 그림 로고는 저장된 HTML 그대로 쓴다. */
-function Logo({ html }: { html?: string }) {
+export function Logo({ html }: { html?: string }) {
   const text = (html ?? "")
     .replace(/<[^>]*>/g, "")
     .replace(/&nbsp;/g, " ")
@@ -92,6 +92,9 @@ export function HeaderClient({ navItems, logoHtml }: Props) {
     }
     return () => document.documentElement.removeAttribute("data-menu-open");
   }, [menuOpen]);
+
+  // 관리자 화면은 AdminPanelNav 가 같은 모양의 머리글을 직접 그린다
+  if (pathname.startsWith("/admin") && pathname !== "/admin/login") return null;
 
   return (
     <>

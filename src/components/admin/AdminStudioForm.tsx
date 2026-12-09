@@ -1,291 +1,189 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  updateStudioAction,
-  type StudioFormState,
-} from "@/lib/actions/studio-actions";
-import { ProjectHtmlEditor } from "@/components/admin/ProjectHtmlEditor";
-import { NAVER_MAP_TYPE_OPTIONS, DEFAULT_MAP_CONFIG } from "@/lib/map-tiles";
+  updateAboutAction,
+  type AboutFormState,
+} from "@/lib/actions/about-actions";
 import { AdminSeoFields } from "@/components/admin/AdminSeoFields";
-import type { StudioLocation, IgniteSeo } from "@/lib/ignite-data";
+import { AdminImageUploadOverlay } from "@/components/admin/AdminImageUploadOverlay";
+import { PageField, SaveBar, pageFont } from "@/components/admin/page-editor";
+import {
+  postAdminImageUpload,
+  type AdminUploadProgress,
+} from "@/lib/admin-upload-xhr";
+import {
+  EMPTY_STAFF,
+  type AboutContent,
+  type AboutStaff,
+} from "@/lib/about-content";
+import type { IgniteSeo } from "@/lib/ignite-data";
 
-const initial: StudioFormState = { error: null };
+const initial: AboutFormState = { error: null };
 
-type Props = {
-  initialBodyTop: string;
-  initialBodyBottom: string;
-  initialLocation: StudioLocation;
-  initialSeo: IgniteSeo;
-};
+const inputClass =
+  "mt-1 w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 outline-none focus:border-neutral-900";
 
-export function AdminStudioForm({
-  initialBodyTop,
-  initialBodyBottom,
-  initialLocation,
-  initialSeo,
-}: Props) {
+type Props = { initialContent: AboutContent; initialSeo: IgniteSeo };
+type Key = "leadLabel" | "leadName" | "leadProfile" | "staffHeading";
+
+/** Studio 페이지 편집. 홈페이지와 같은 순서·글꼴로 보여준다. */
+export function AdminStudioForm({ initialContent, initialSeo }: Props) {
   const router = useRouter();
-  const [state, formAction, pending] = useActionState(
-    updateStudioAction,
-    initial,
-  );
-  const getHtmlTopRef = useRef<() => string>(() => initialBodyTop);
-  const getHtmlBottomRef = useRef<() => string>(() => initialBodyBottom);
+  const [state, formAction, pending] = useActionState(updateAboutAction, initial);
+  const [content, setContent] = useState(initialContent);
+  const [progress, setProgress] = useState<AdminUploadProgress | null>(null);
 
   useEffect(() => {
     if (state.saved) router.refresh();
   }, [state.saved, router]);
 
-  const [lat, setLat] = useState(initialLocation?.lat?.toString() ?? "");
-  const [lng, setLng] = useState(initialLocation?.lng?.toString() ?? "");
-  const [mapType, setMapType] = useState(
-    initialLocation?.mapType ?? DEFAULT_MAP_CONFIG.mapType,
-  );
-  const [zoom, setZoom] = useState(
-    initialLocation?.zoom?.toString() ?? "16",
-  );
-  const [showZoomControl, setShowZoomControl] = useState(
-    initialLocation?.showZoomControl ?? DEFAULT_MAP_CONFIG.showZoomControl,
-  );
-  const [showScaleControl, setShowScaleControl] = useState(
-    initialLocation?.showScaleControl ?? DEFAULT_MAP_CONFIG.showScaleControl,
-  );
-  const [showMapTypeControl, setShowMapTypeControl] = useState(
-    initialLocation?.showMapTypeControl ?? DEFAULT_MAP_CONFIG.showMapTypeControl,
-  );
-  const [scrollWheel, setScrollWheel] = useState(
-    initialLocation?.scrollWheel ?? DEFAULT_MAP_CONFIG.scrollWheel,
-  );
-  const [draggable, setDraggable] = useState(
-    initialLocation?.draggable ?? DEFAULT_MAP_CONFIG.draggable,
-  );
+  function setStaff(index: number, patch: Partial<AboutStaff>) {
+    setContent((prev) => ({
+      ...prev,
+      staff: prev.staff.map((s, i) => (i === index ? { ...s, ...patch } : s)),
+    }));
+  }
+
+  function moveStaff(index: number, step: -1 | 1) {
+    setContent((prev) => {
+      const staff = [...prev.staff];
+      const target = index + step;
+      if (target < 0 || target >= staff.length) return prev;
+      [staff[index], staff[target]] = [staff[target], staff[index]];
+      return { ...prev, staff };
+    });
+  }
+
+  async function uploadPhoto(index: number, file: File) {
+    setProgress({ phase: "uploading", loaded: 0, total: file.size });
+    try {
+      const result = await postAdminImageUpload(file, setProgress);
+      if (!result.ok) {
+        window.alert(result.error);
+        return;
+      }
+      setStaff(index, { photo: result.url });
+    } catch {
+      window.alert("업로드 중 오류가 발생했습니다.");
+    } finally {
+      setProgress(null);
+    }
+  }
+
+  const bind = (key: Key) => ({
+    value: content[key],
+    onChange: (value: string) => setContent((prev) => ({ ...prev, [key]: value })),
+  });
+  const { leadLabel, leadName, leadProfile, staffHeading, staff } = content;
 
   return (
-    <form
-      action={formAction}
-      className="space-y-6"
-      onSubmit={(e) => {
-        const form = e.currentTarget;
-        const topEl = form.elements.namedItem("bodyTop");
-        if (topEl && topEl instanceof HTMLInputElement) {
-          topEl.value = getHtmlTopRef.current();
-        }
-        const bottomEl = form.elements.namedItem("bodyBottom");
-        if (bottomEl && bottomEl instanceof HTMLInputElement) {
-          bottomEl.value = getHtmlBottomRef.current();
-        }
-      }}
-    >
-      {/* ── 상단 콘텐츠 ── */}
-      <section className="rounded-lg border border-blue-200 bg-blue-50/60 p-5">
-        <h2 className="mb-1 text-sm font-medium text-neutral-700">
-          상단 콘텐츠 (HTML)
-        </h2>
-        <p className="mb-4 text-xs text-neutral-400">
-          지도 위에 표시될 HTML 콘텐츠입니다. 비워두면 이 영역은 표시되지 않습니다.
-        </p>
-        <ProjectHtmlEditor
-          getHtmlRef={getHtmlTopRef}
-          initialHtml={initialBodyTop}
-        />
-        <input type="hidden" name="bodyTop" defaultValue={initialBodyTop} />
-      </section>
+    <form action={formAction} className="space-y-8">
+      <AdminImageUploadOverlay progress={progress} />
+      <input type="hidden" name="part" value="studio" />
+      <input
+        type="hidden"
+        name="contents"
+        value={JSON.stringify({ leadLabel, leadName, leadProfile, staffHeading, staff })}
+      />
 
-      {/* ── 지도 설정 ── */}
-      <section className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-5 space-y-5">
-        <div>
-          <h2 className="mb-1 text-sm font-medium text-neutral-700">
-            위치 정보
-          </h2>
-          <p className="mb-4 text-xs text-neutral-400">
-            위도/경도를 비워두면 지도가 표시되지 않습니다.
-          </p>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="loc-lat" className="mb-1 block text-xs text-neutral-500">
-                위도 (Latitude)
-              </label>
-              <input
-                id="loc-lat"
-                name="lat"
-                type="number"
-                step="any"
-                value={lat}
-                onChange={(e) => setLat(e.target.value)}
-                placeholder="37.4882"
-                className="w-full rounded border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-500 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label htmlFor="loc-lng" className="mb-1 block text-xs text-neutral-500">
-                경도 (Longitude)
-              </label>
-              <input
-                id="loc-lng"
-                name="lng"
-                type="number"
-                step="any"
-                value={lng}
-                onChange={(e) => setLng(e.target.value)}
-                placeholder="127.0338"
-                className="w-full rounded border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-500 focus:outline-none"
-              />
-            </div>
-          </div>
-          <div className="mt-4">
-            <label htmlFor="loc-zoom" className="mb-1 block text-xs text-neutral-500">
-              줌 레벨 (1~20, 숫자가 클수록 확대)
-            </label>
-            <input
-              id="loc-zoom"
-              name="zoom"
-              type="number"
-              min={1}
-              max={20}
-              value={zoom}
-              onChange={(e) => setZoom(e.target.value)}
-              className="w-full rounded border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-500 focus:outline-none"
-            />
-          </div>
-          <p className="mt-3 text-xs text-neutral-400">
-            네이버 지도에서 주소를 검색 후 우클릭하면 좌표를 확인할 수 있습니다.
-          </p>
+      <div className="py-6 md:px-[14px]">
+        <PageField label="영역 제목 (예: 대표 건축사)" look="is-regular text-base leading-[22px]" {...bind("leadLabel")} />
+        <div className="mt-1.5">
+          <PageField label="이름" look="is-bold text-[22px] leading-[30.8px]" {...bind("leadName")} />
         </div>
+        <PageField label="약력 (| 로 시작하는 줄은 홈페이지에서 중간 굵기)" look="text-sm leading-[19.6px]" multiline {...bind("leadProfile")} />
+      </div>
 
-        <hr className="border-neutral-200" />
-
-        <div>
-          <h3 className="mb-3 text-sm font-medium text-neutral-700">
-            지도 설정
-          </h3>
-          <div>
-            <label htmlFor="loc-mapType" className="mb-1 block text-xs text-neutral-500">
-              지도 유형
-            </label>
-            <select
-              id="loc-mapType"
-              name="mapType"
-              value={mapType}
-              onChange={(e) => setMapType(e.target.value)}
-              className="w-full rounded border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-500 focus:outline-none"
-            >
-              {NAVER_MAP_TYPE_OPTIONS.map((t) => (
-                <option key={t.key} value={t.key}>
-                  {t.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="mt-4 space-y-3">
-            <p className="text-xs font-medium text-neutral-500">
-              컨트롤 표시
-            </p>
-            <CheckboxField
-              id="showZoomControl"
-              name="showZoomControl"
-              checked={showZoomControl}
-              onChange={setShowZoomControl}
-              label="줌 컨트롤 (+/− 버튼)"
-            />
-            <CheckboxField
-              id="showScaleControl"
-              name="showScaleControl"
-              checked={showScaleControl}
-              onChange={setShowScaleControl}
-              label="축척 컨트롤 (스케일 바)"
-            />
-            <CheckboxField
-              id="showMapTypeControl"
-              name="showMapTypeControl"
-              checked={showMapTypeControl}
-              onChange={setShowMapTypeControl}
-              label="지도 유형 컨트롤 (일반/위성 전환)"
-            />
-          </div>
-          <div className="mt-4 space-y-3">
-            <p className="text-xs font-medium text-neutral-500">
-              사용자 인터랙션
-            </p>
-            <CheckboxField
-              id="scrollWheel"
-              name="scrollWheel"
-              checked={scrollWheel}
-              onChange={setScrollWheel}
-              label="마우스 스크롤 줌"
-            />
-            <CheckboxField
-              id="draggable"
-              name="draggable"
-              checked={draggable}
-              onChange={setDraggable}
-              label="드래그 이동"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* ── 하단 콘텐츠 ── */}
-      <section className="rounded-lg border border-amber-200 bg-amber-50/60 p-5">
-        <h2 className="mb-1 text-sm font-medium text-neutral-700">
-          하단 콘텐츠 (HTML)
-        </h2>
-        <p className="mb-4 text-xs text-neutral-400">
-          지도 아래에 표시될 HTML 콘텐츠입니다. 비워두면 이 영역은 표시되지 않습니다.
+      <section className="space-y-3 border-t border-neutral-200 pt-8">
+        <h2 className="text-sm font-medium text-neutral-700">직원 카드</h2>
+        <p className="text-xs text-neutral-400">
+          카드가 없으면 홈페이지에 이 영역은 보이지 않습니다. PC 에서 한 줄에
+          3명씩, 사진은 세로 비율(300×513)·흑백으로 보입니다.
         </p>
-        <ProjectHtmlEditor
-          getHtmlRef={getHtmlBottomRef}
-          initialHtml={initialBodyBottom}
-        />
-        <input type="hidden" name="bodyBottom" defaultValue={initialBodyBottom} />
+        <PageField label="직원 영역 제목" look="text-lg" {...bind("staffHeading")} />
+        <div className="grid gap-[18px] sm:grid-cols-2 md:grid-cols-3">
+        {content.staff.map((s, index) => (
+          <fieldset
+            key={index}
+            className="space-y-2 rounded-md border border-neutral-200 p-3"
+          >
+            <legend className="px-1 text-xs text-neutral-700">
+              {index + 1}번 카드
+            </legend>
+            {(
+              [
+                ["name", "이름"],
+                ["role", "직책"],
+                ["qualification", "자격"],
+                ["email", "Email"],
+                ["photo", "사진 주소"],
+              ] as const
+            ).map(([key, label]) => (
+              <label key={key} className="block text-xs text-neutral-500">
+                {label}
+                <input
+                  type="text"
+                  value={s[key]}
+                  onChange={(e) => setStaff(index, { [key]: e.target.value })}
+                  className={`${inputClass} ${pageFont}`}
+                />
+              </label>
+            ))}
+            <label className="block text-xs text-neutral-500">
+              사진 올리기
+              <input
+                type="file"
+                accept="image/*"
+                disabled={progress !== null}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) void uploadPhoto(index, file);
+                  e.target.value = "";
+                }}
+                className="mt-1 block text-xs"
+              />
+            </label>
+            <div className="flex gap-3 text-xs text-neutral-500">
+              <button type="button" onClick={() => moveStaff(index, -1)}>
+                위로
+              </button>
+              <button type="button" onClick={() => moveStaff(index, 1)}>
+                아래로
+              </button>
+              <button
+                type="button"
+                className="text-red-600"
+                onClick={() =>
+                  setContent((prev) => ({
+                    ...prev,
+                    staff: prev.staff.filter((_, i) => i !== index),
+                  }))
+                }
+              >
+                삭제
+              </button>
+            </div>
+          </fieldset>
+        ))}
+        </div>
+        <button
+          type="button"
+          onClick={() =>
+            setContent((prev) => ({
+              ...prev,
+              staff: [...prev.staff, EMPTY_STAFF],
+            }))
+          }
+          className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-xs text-neutral-700"
+        >
+          + 직원 추가
+        </button>
       </section>
 
       <AdminSeoFields initial={initialSeo} pageName="Studio" />
-      {state.error && (
-        <p className="text-sm text-red-600">{state.error}</p>
-      )}
-      {state.saved && (
-        <p className="text-sm text-green-600">저장되었습니다.</p>
-      )}
-
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-lg bg-neutral-900 px-4 py-2 text-sm text-white transition-opacity hover:opacity-90 disabled:opacity-50"
-      >
-        {pending ? "저장 중…" : "저장"}
-      </button>
+      <SaveBar pending={pending} disabled={progress !== null} error={state.error} saved={state.saved} />
     </form>
-  );
-}
-
-/* ── 체크박스 필드 ── */
-
-function CheckboxField({
-  id,
-  name,
-  checked,
-  onChange,
-  label,
-}: {
-  id: string;
-  name: string;
-  checked: boolean;
-  onChange: (v: boolean) => void;
-  label: string;
-}) {
-  return (
-    <label htmlFor={id} className="flex items-center gap-2 cursor-pointer">
-      <input type="hidden" name={name} value={checked ? "true" : "false"} />
-      <input
-        id={id}
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        className="h-4 w-4 rounded border-neutral-300 accent-neutral-900"
-      />
-      <span className="text-sm text-neutral-700">{label}</span>
-    </label>
   );
 }

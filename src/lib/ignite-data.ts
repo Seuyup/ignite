@@ -409,11 +409,18 @@ export async function getAboutContent(): Promise<AboutContent> {
   }
 }
 
-export async function upsertAboutContent(contents: AboutContent): Promise<void> {
+/** 넘겨받은 항목만 바꾸고 나머지 내용은 그대로 둔다. */
+export async function updateAboutFields(
+  fields: Partial<Record<keyof AboutContent, unknown>>,
+): Promise<void> {
   await connectDB();
   await Ignite.findOneAndUpdate(
     { type: IGNITE_TYPE_ABOUT },
-    { $set: { contents } },
+    {
+      $set: Object.fromEntries(
+        Object.entries(fields).map(([key, value]) => [`contents.${key}`, value]),
+      ),
+    },
     { upsert: true, new: true },
   );
 }

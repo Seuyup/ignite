@@ -1,5 +1,6 @@
 "use client";
 
+import { Logo } from "@/components/HeaderClient";
 import { useActionState, useCallback, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { updateHomeImagesAction, type HomeFormState } from "@/lib/actions/home-actions";
@@ -93,10 +94,10 @@ export function AdminHomeForm({ initialLogoHtml, initialImages, initialSeo }: Pr
       {/* ── 헤더 로고 ── */}
       <section className="rounded-lg border border-neutral-200 p-5">
         <h2 className="mb-1 text-sm font-medium text-neutral-700">
-          헤더 로고 HTML
+          헤더 로고
         </h2>
         <p className="mb-4 text-xs text-neutral-400">
-          헤더 좌측 로고 영역에 표시될 HTML을 입력합니다. (예: &lt;span&gt;IGNITE&lt;/span&gt;)
+          글자를 입력하면 첫 단어는 중간 굵기, 나머지는 얇게 표시됩니다. (예: ignite Architects)
         </p>
         <textarea
           value={logoHtml}
@@ -108,7 +109,7 @@ export function AdminHomeForm({ initialLogoHtml, initialImages, initialSeo }: Pr
         {logoHtml.trim() && (
           <div className="mt-2 rounded border border-dashed border-neutral-200 bg-neutral-50 px-3 py-2">
             <span className="mb-1 block text-[10px] text-neutral-400">미리보기</span>
-            <span dangerouslySetInnerHTML={{ __html: logoHtml }} />
+            <Logo html={logoHtml} />
           </div>
         )}
       </section>
@@ -119,7 +120,7 @@ export function AdminHomeForm({ initialLogoHtml, initialImages, initialSeo }: Pr
           슬라이드쇼 이미지
         </h2>
         <p className="mb-4 text-xs text-neutral-400">
-          홈 화면에 표시될 슬라이드쇼 이미지를 관리합니다. 드래그하여 순서를 변경할 수 있습니다.
+          현재 홈페이지는 첫 화면이 Projects 라서 이 이미지들은 보이지 않습니다. 드래그하여 순서를 변경할 수 있습니다.
         </p>
 
       {typeof document !== "undefined" && ghost
