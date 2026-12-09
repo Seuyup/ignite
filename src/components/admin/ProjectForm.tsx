@@ -13,7 +13,6 @@ import type { AdminProjectEditPayload } from "@/lib/admin-project-shared";
 import type { ProjectMeta } from "@/lib/project-types";
 import { DEFAULT_META_LABELS } from "@/lib/project-types";
 import { AdminSlugField } from "@/components/admin/AdminSlugField";
-import { AdminSaveSuccessDialog } from "@/components/admin/AdminSaveSuccessDialog";
 import { AdminSavingOverlay } from "@/components/admin/AdminSavingOverlay";
 import { usePointerDragSort } from "@/hooks/usePointerDragSort";
 
@@ -61,21 +60,13 @@ export function ProjectForm(props: Props) {
     initialData?.meta ??
       DEFAULT_META_LABELS.map((label) => ({ label, value: "" })),
   );
-  const [savedUiDismissed, setSavedUiDismissed] = useState(false);
-
+  // 저장에 성공하면 확인창 없이 해당 분류의 목록으로 이동한다
+  const saved = Boolean(state.saved);
   useEffect(() => {
-    if (pending) setSavedUiDismissed(false);
-  }, [pending]);
-
-  const savedSlug = state.savedSlug;
-  const showSaveSuccess = Boolean(state.saved && savedSlug && !savedUiDismissed);
-
-  const handleCloseSaveSuccess = () => {
-    setSavedUiDismissed(true);
-    if (savedSlug) {
-      router.replace(`/admin/projects/modify?slug=${encodeURIComponent(savedSlug)}&category=${encodeURIComponent(menuId)}`);
+    if (saved) {
+      router.push(`/admin/projects/list?category=${encodeURIComponent(menuId)}`);
     }
-  };
+  }, [saved, menuId, router]);
 
   const handleFileUpload = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -361,24 +352,16 @@ export function ProjectForm(props: Props) {
 
       <button
         type="submit"
-        disabled={pending}
+        disabled={pending || saved}
         className="rounded-lg bg-neutral-900 px-4 py-2 text-sm text-white transition-opacity hover:opacity-90 disabled:opacity-50"
       >
-        {pending ? "저장 중…" : "저장"}
+        {pending || saved ? "저장 중…" : "저장"}
       </button>
 
       <AdminSavingOverlay
-        open={pending}
+        open={pending || saved}
         title="프로젝트 저장 중"
         subtitle="프로젝트 데이터를 서버에 저장하는 중입니다."
-      />
-
-      <AdminSaveSuccessDialog
-        open={showSaveSuccess}
-        message="프로젝트가 저장되었습니다."
-        viewHref={`/projects/${savedSlug}`}
-        viewLabel="보기"
-        onClose={handleCloseSaveSuccess}
       />
     </form>
   );
