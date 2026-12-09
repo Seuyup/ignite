@@ -21,7 +21,7 @@ const PV_CLASSES = {
     "!flex items-center justify-center px-4 pb-[calc(1.5rem+1.5rem+1.25rem+env(safe-area-inset-bottom,0px))] md:px-[10%] md:pt-10 md:pb-[calc(2rem+2rem+1.25rem)]",
   imageFrame:
     "relative h-full min-h-0 w-[86%] max-h-[90dvh] md:h-full md:w-full md:max-h-full",
-  imageFit: "pointer-events-none object-contain md:!object-cover md:object-center",
+  imageFit: "pointer-events-none object-contain object-center",
   navHitOuter:
     "absolute top-0 z-20 hidden h-full items-center md:flex md:pointer-events-none md:top-10 md:h-auto md:bottom-[calc(2rem+2rem+1.25rem)] md:w-[40%]",
   navHitStripBtn:
