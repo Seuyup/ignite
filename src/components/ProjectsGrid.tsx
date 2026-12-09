@@ -55,7 +55,8 @@ export function ProjectsGrid({ projects }: Props) {
                   alt={p.title}
                   mode="fill"
                   className="object-cover"
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 503px"
+                  // 세로 칸에 가로 사진을 잘라 채우므로 필요한 너비는 칸의 약 2.4배
+                  sizes="(max-width: 639px) 200vw, (max-width: 1023px) 120vw, (max-width: 1279px) 85vw, calc((100vw - 396px) * 0.9)"
                 />
               ) : (
                 <div className="absolute inset-0 bg-gradient-to-br from-neutral-200 to-neutral-100" />

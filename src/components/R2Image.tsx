@@ -1,7 +1,8 @@
 import Image from "next/image";
 
 function r2PublicBase(): string {
-  return (process.env.R2_PUBLIC_BASE_URL ?? "").replace(/\/$/, "");
+  // next.config.ts 의 env 에서 넘겨준다 (서버·브라우저 공통)
+  return (process.env.NEXT_PUBLIC_R2_BASE_URL ?? "").replace(/\/$/, "");
 }
 
 /** `next/image` 최적화를 쓸 수 있는 R2 공개 URL인지 (빌드 시 remotePatterns와 일치해야 함) */
@@ -47,6 +48,7 @@ export function R2Image(props: FillProps | FixedProps) {
           src={src}
           alt={alt}
           fill
+          quality={90}
           draggable={false}
           className={fillClass}
           sizes={props.sizes ?? "(max-width: 768px) 100vw, 1200px"}

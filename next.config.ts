@@ -30,7 +30,12 @@ function r2RemotePatterns(): NonNullable<
 }
 
 const nextConfig: NextConfig = {
+  // 브라우저에서도 서버와 같은 판단을 하도록 R2 공개 주소(비밀 아님)를 코드에 넣는다
+  env: {
+    NEXT_PUBLIC_R2_BASE_URL: process.env.R2_PUBLIC_BASE_URL?.trim() ?? "",
+  },
   images: {
+    qualities: [75, 90],
     remotePatterns: r2RemotePatterns(),
     formats: ["image/avif", "image/webp"],
   },
