@@ -8,6 +8,7 @@ import {
 } from "@/lib/ignite-data";
 import { DEFAULT_OG_IMAGE } from "@/lib/constants";
 import { aboutFont } from "@/lib/about-font";
+import { renderRichText } from "@/lib/render-rich-text";
 
 export const dynamic = "force-dynamic";
 
@@ -48,15 +49,17 @@ export default async function AboutPage() {
       <section className="mx-auto w-full max-w-[980px] px-5 pb-14 pt-10 md:pt-[65px]">
         <div className="max-w-[780px]">
           <h2 className="is-bold text-[21px] leading-7">{about.headingKo}</h2>
-          <p className="mt-10 whitespace-pre-line text-base italic leading-[25.6px]">
-            {about.bodyKo}
-          </p>
+          <div
+            className="rich-text mt-10 text-base italic leading-[25.6px]"
+            dangerouslySetInnerHTML={{ __html: renderRichText(about.bodyKo) }}
+          />
           <h2 className="is-bold mt-[76px] text-lg leading-[29px]">
             {about.headingEn}
           </h2>
-          <p className="mt-7 whitespace-pre-line text-sm italic leading-[22.4px]">
-            {about.bodyEn}
-          </p>
+          <div
+            className="rich-text mt-7 text-sm italic leading-[22.4px]"
+            dangerouslySetInnerHTML={{ __html: renderRichText(about.bodyEn) }}
+          />
         </div>
       </section>
 

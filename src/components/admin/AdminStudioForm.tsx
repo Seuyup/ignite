@@ -9,6 +9,7 @@ import {
 import { AdminSeoFields } from "@/components/admin/AdminSeoFields";
 import { AdminImageUploadOverlay } from "@/components/admin/AdminImageUploadOverlay";
 import { PageField, SaveBar, pageFont } from "@/components/admin/page-editor";
+import { RichPageField } from "@/components/admin/RichPageField";
 import {
   postAdminImageUpload,
   type AdminUploadProgress,
@@ -93,7 +94,7 @@ export function AdminStudioForm({ initialContent, initialSeo }: Props) {
         <div className="mt-1.5">
           <PageField label="이름" look="is-bold text-[22px] leading-[30.8px]" {...bind("leadName")} />
         </div>
-        <PageField label="약력 (| 로 시작하는 줄은 홈페이지에서 중간 굵기)" look="text-sm leading-[19.6px]" multiline {...bind("leadProfile")} />
+        <RichPageField label="약력" look="text-sm leading-[19.6px]" {...bind("leadProfile")} />
       </div>
 
       <section className="space-y-3 border-t border-neutral-200 pt-8">

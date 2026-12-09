@@ -9,6 +9,7 @@ import {
   IGNITE_TYPE_STUDIO,
 } from "@/lib/ignite-data";
 import { parseAboutContent, type AboutContent } from "@/lib/about-content";
+import { renderRichText } from "@/lib/render-rich-text";
 
 export type AboutFormState = {
   error: string | null;
@@ -44,7 +45,12 @@ export async function updateAboutAction(
     const raw = JSON.parse(formData.get("contents")?.toString() ?? "");
     if (part.keys.some((key) => !(key in raw))) throw new Error("missing");
     const parsed = parseAboutContent(raw);
-    for (const key of part.keys) fields[key] = parsed[key];
+    for (const key of part.keys) {
+      fields[key] =
+        key === "bodyKo" || key === "bodyEn" || key === "leadProfile"
+          ? renderRichText(parsed[key])
+          : parsed[key];
+    }
   } catch {
     return { error: "입력 내용을 읽지 못했습니다." };
   }

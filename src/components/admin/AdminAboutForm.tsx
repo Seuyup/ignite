@@ -8,6 +8,7 @@ import {
 } from "@/lib/actions/about-actions";
 import { AdminSeoFields } from "@/components/admin/AdminSeoFields";
 import { PageField, SaveBar } from "@/components/admin/page-editor";
+import { RichPageField } from "@/components/admin/RichPageField";
 import type { AboutContent } from "@/lib/about-content";
 import type { IgniteSeo } from "@/lib/ignite-data";
 
@@ -44,13 +45,13 @@ export function AdminAboutForm({ initialContent, initialSeo }: Props) {
       <div className="max-w-[780px] py-6">
         <PageField label="한글 제목" look="is-bold text-[21px] leading-7" {...bind("headingKo")} />
         <div className="mt-10">
-          <PageField label="한글 본문 (빈 줄로 문단 구분)" look="text-base italic leading-[25.6px]" multiline {...bind("bodyKo")} />
+          <RichPageField label="한글 본문" look="text-base italic leading-[25.6px]" marks={["bold", "underline"]} {...bind("bodyKo")} />
         </div>
         <div className="mt-[76px]">
           <PageField label="영문 제목" look="is-bold text-lg leading-[29px]" {...bind("headingEn")} />
         </div>
         <div className="mt-7">
-          <PageField label="영문 본문" look="text-sm italic leading-[22.4px]" multiline {...bind("bodyEn")} />
+          <RichPageField label="영문 본문" look="text-sm italic leading-[22.4px]" marks={["bold", "underline"]} {...bind("bodyEn")} />
         </div>
       </div>
 

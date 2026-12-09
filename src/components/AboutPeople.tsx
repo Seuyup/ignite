@@ -1,4 +1,5 @@
 import { R2Image } from "@/components/R2Image";
+import { renderRichText } from "@/lib/render-rich-text";
 import {
   EMPTY_STAFF,
   type AboutContent,
@@ -69,13 +70,10 @@ export function AboutPeople({ about }: { about: AboutContent }) {
         <section className="mx-auto w-full max-w-[980px] px-5 pb-16 pt-10 md:px-[38px] md:pt-[65px]">
           <h2 className="is-regular text-base leading-[22px]">{about.leadLabel}</h2>
           <p className="is-bold mt-1.5 text-[22px] leading-[30.8px]">{leadName}</p>
-          <div className="text-sm leading-[19.6px]">
-            {leadProfile.split(/\r?\n/).map((line, i) => (
-              <p key={i} className={line.startsWith("|") ? "is-bold" : undefined}>
-                {line || " "}
-              </p>
-            ))}
-          </div>
+          <div
+            className="rich-text text-sm leading-[19.6px]"
+            dangerouslySetInnerHTML={{ __html: renderRichText(leadProfile) }}
+          />
         </section>
       )}
 

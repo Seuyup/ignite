@@ -70,8 +70,14 @@ html[data-menu-open] [data-pv-desktop-title] {
   font-weight: 400 !important;
 }
 .all-thin.is-bold,
-.all-thin .is-bold {
+.all-thin .is-bold,
+.all-thin strong,
+.all-thin strong * {
   font-weight: 500 !important;
+}
+/* 편집기에서 저장한 본문의 빈 줄 */
+.rich-text p:empty::before {
+  content: "\00a0";
 }
 
 /* Projects·Studio: 전체를 Noto Sans KR 400 으로 */
