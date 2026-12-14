@@ -59,6 +59,17 @@ function InfoBlock({ block, main }: { block: ContactBlock; main: boolean }) {
       <h2
         className={`${titleFont.className} h-9 whitespace-nowrap leading-9 tracking-tight`}
       >
+        {/* 회사 CI (public/ci.svg). 첫 번째 상호 앞에만 붙인다 */}
+        {main && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src="/ci.svg"
+            alt=""
+            width={25}
+            height={36}
+            className="mr-3 inline-block h-9 w-auto align-top"
+          />
+        )}
         <span className={`font-medium ${main ? "text-[38px]" : "text-[28px]"}`}>
           {block.title}
         </span>{" "}
